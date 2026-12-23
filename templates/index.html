@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Expense Tracker</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      max-width: 720px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+    .box {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .status { font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 0.8rem; }
+    .HIT { background: #dcfce7; color: #166534; }
+    .MISS { background: #fef3c7; color: #92400e; }
+    .OFF { background: #fee2e2; color: #991b1b; }
+    form.add { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select, button { padding: 8px 10px; font-size: 0.95rem; }
+    input[name="title"] { flex: 1; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <h1>Simple Expense Tracker</h1>
+
+  <div class="box status">
+    <span>DB: <strong>{{ db_host }}</strong></span>
+    <span>Redis: <strong>{{ redis_host }}</strong></span>
+    <span>Cache: <span class="badge {{ cache_status }}">{{ cache_status }}</span></span>
+    <form action="/cache/clear" method="post">
+      <button type="submit">Clear Cache</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h3>Add Expense</h3>
+    <form class="add" action="/add" method="post">
+      <input type="text" name="title" placeholder="Title" required>
+      <input type="number" name="amount" placeholder="Amount" step="0.01" min="0" required>
+      <select name="category">
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Add</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h3>Total Spent ({{ summary.count }} items): ${{ "%.2f"|format(summary.total) }}</h3>
+    {% for item in summary.by_category %}
+      <span style="margin-right: 12px;">{{ item.category }}: ${{ "%.2f"|format(item.total) }}</span>
+    {% else %}
+      <p>No expenses yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="box">
+    <h3>Expenses</h3>
+    {% if expenses %}
+      <table>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th></th>
+        </tr>
+        {% for e in expenses %}
+          <tr>
+            <td>{{ e.title }}</td>
+            <td>{{ e.category }}</td>
+            <td>${{ "%.2f"|format(e.amount) }}</td>
+            <td>
+              <form action="/delete/{{ e.id }}" method="post">
+                <button type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>Add your first expense above.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
